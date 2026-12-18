@@ -1,5 +1,5 @@
 const CACHE_NAME = 'hisabbook-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
+const ASSETS = ['./', './index.html', './manifest.json', './icon.jpg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
