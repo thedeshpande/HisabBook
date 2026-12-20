@@ -1340,7 +1340,11 @@
     function syncSettingsUI() {
       document.getElementById('driveGmailInput').value = state.settings.driveGmail || '';
       document.getElementById('driveClientIdInput').value = state.settings.driveClientId || '';
-      document.getElementById('lastDriveSyncLabel').textContent = state.settings.lastDriveSync || 'Never';
+
+      const lastSyncEl = document.getElementById('lastDriveSyncLabel');
+      if (lastSyncEl) {
+        lastSyncEl.textContent = state.settings.lastDriveSync || 'Never';
+      }
 
       const tpls = state.settings.templates || DEFAULT_TEMPLATES;
       document.getElementById('tplPendingInput').value = tpls.pending;
@@ -1455,7 +1459,8 @@
     }
 
     function setDriveStatus(msg) {
-      document.getElementById('driveSyncStatus').textContent = 'Status: ' + msg;
+      const el = document.getElementById('driveSyncStatus');
+      if (el) el.innerHTML = 'Status: ' + msg + ' <span id="lastDriveSyncLabel" class="hidden"></span>';
     }
 
     function triggerDriveAction(mode) {
