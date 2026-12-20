@@ -1290,7 +1290,8 @@
               </div>
             </button>
 
-            <!-- One-click SMS & WhatsApp Quick Actions -->
+            ${isReceive ? `
+            <!-- One-click SMS & WhatsApp Quick Actions (Receivables Only) -->
             <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-end gap-2">
               <a href="${smsHref}" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-[11px] font-bold flex items-center gap-1 transition">
                 SMS Reminder
@@ -1298,8 +1299,7 @@
               <a href="${waHref}" target="_blank" class="px-3 py-1.5 rounded-lg bg-[#dcfce7] hover:bg-[#bbf7d0] text-[#15803d] text-[11px] font-bold flex items-center gap-1 transition">
                 WhatsApp
               </a>
-            </div>
-          </div>
+            </div>` : ''}
         `;
       }).join('');
     }
@@ -1334,7 +1334,17 @@
       document.getElementById('detailPhone').textContent = contact.phone;
       document.getElementById('detailOverdueBadge').classList.toggle('hidden', !overdue);
       document.getElementById('detailDueDateLabel').textContent = (bal > 0 && due) ? `Due: ${formatDate(due)}` : '';
-      document.getElementById('detailWaQuickLink').href = `https://wa.me/${cleanPhoneForWA(contact.phone)}?text=${encodeURIComponent(msg)}`;
+
+      const waLink = document.getElementById('detailWaQuickLink');
+      waLink.href = `https://wa.me/${cleanPhoneForWA(contact.phone)}?text=${encodeURIComponent(msg)}`;
+
+      // Hide SMS & WhatsApp buttons for Payables (bal < 0) and Settled (bal === 0)
+      const reminderBtns = document.getElementById('detailReminderBtns');
+      if (reminderBtns) {
+        reminderBtns.classList.toggle('hidden', bal <= 0);
+      } else if (waLink && waLink.parentElement) {
+        waLink.parentElement.classList.toggle('hidden', bal <= 0);
+      }
 
       const balLabel = document.getElementById('detailBalanceLabel');
       const balAmt = document.getElementById('detailBalanceAmount');
