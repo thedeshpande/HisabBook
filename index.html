@@ -1338,25 +1338,34 @@
 
     // ================= SETTINGS, PIN LOCK & TEMPLATES =================
     function syncSettingsUI() {
-      document.getElementById('driveGmailInput').value = state.settings.driveGmail || '';
-      document.getElementById('driveClientIdInput').value = state.settings.driveClientId || '';
+      const gmailEl = document.getElementById('driveGmailInput');
+      if (gmailEl) gmailEl.value = state.settings.driveGmail || '';
+
+      const cidEl = document.getElementById('driveClientIdInput');
+      if (cidEl) cidEl.value = state.settings.driveClientId || '';
 
       const lastSyncEl = document.getElementById('lastDriveSyncLabel');
-      if (lastSyncEl) {
-        lastSyncEl.textContent = state.settings.lastDriveSync || 'Never';
-      }
+      if (lastSyncEl) lastSyncEl.textContent = state.settings.lastDriveSync || 'Never';
 
       const tpls = state.settings.templates || DEFAULT_TEMPLATES;
-      document.getElementById('tplPendingInput').value = tpls.pending;
-      document.getElementById('tplOverdueInput').value = tpls.overdue;
-      document.getElementById('tplSettledInput').value = tpls.settled;
+      const pEl = document.getElementById('tplPendingInput');
+      if (pEl) pEl.value = tpls.pending;
+      const oEl = document.getElementById('tplOverdueInput');
+      if (oEl) oEl.value = tpls.overdue;
+      const sEl = document.getElementById('tplSettledInput');
+      if (sEl) sEl.value = tpls.settled;
 
       const pinOn = Boolean(state.settings.pinEnabled && state.settings.pinCode);
-      document.getElementById('pinToggleBtn').className = `relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${pinOn ? 'bg-brand-700' : 'bg-slate-200'}`;
-      document.getElementById('pinToggleKnob').className = `inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${pinOn ? 'translate-x-6' : 'translate-x-1'}`;
-      document.getElementById('pinStatusLabel').textContent = pinOn ? 'Enabled • App locks when you tap Lock' : 'Disabled • Tap toggle to set 4-digit PIN';
-      document.getElementById('pinChangeRow').classList.toggle('hidden', !pinOn);
-      document.getElementById('lockNowBtn').classList.toggle('hidden', !pinOn);
+      const pinBtn = document.getElementById('pinToggleBtn');
+      if (pinBtn) pinBtn.className = `relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${pinOn ? 'bg-brand-700' : 'bg-slate-200'}`;
+      const pinKnob = document.getElementById('pinToggleKnob');
+      if (pinKnob) pinKnob.className = `inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${pinOn ? 'translate-x-6' : 'translate-x-1'}`;
+      const pinLabel = document.getElementById('pinStatusLabel');
+      if (pinLabel) pinLabel.textContent = pinOn ? 'Enabled • App locks when you tap Lock' : 'Disabled • Tap toggle to set 4-digit PIN';
+      const pinRow = document.getElementById('pinChangeRow');
+      if (pinRow) pinRow.classList.toggle('hidden', !pinOn);
+      const lockBtn = document.getElementById('lockNowBtn');
+      if (lockBtn) lockBtn.classList.toggle('hidden', !pinOn);
     }
 
     function handlePinToggle() {
@@ -1460,7 +1469,8 @@
 
     function setDriveStatus(msg) {
       const el = document.getElementById('driveSyncStatus');
-      if (el) el.innerHTML = 'Status: ' + msg + ' <span id="lastDriveSyncLabel" class="hidden"></span>';
+      if (!el) return;
+      el.innerHTML = 'Status: ' + escapeHtml(msg) + ' <span class="text-slate-400">(Last synced: <span id="lastDriveSyncLabel">' + escapeHtml(state.settings.lastDriveSync || 'Never') + '</span>)</span>';
     }
 
     function triggerDriveAction(mode) {
@@ -1538,6 +1548,7 @@
       });
       return `${prefix}${maxV + 1}.json`;
     }
+
     async function uploadBackupToDrive() {
       try {
         setDriveStatus('Preparing HisabBook Backups folder...');
@@ -1596,6 +1607,7 @@
         showToast('Drive backup failed');
       }
     }
+
     async function restoreBackupFromDrive() {
       try {
         setDriveStatus(`Searching "${DRIVE_FOLDER_NAME}" for latest backup...`);
@@ -1626,7 +1638,7 @@
         showToast(`Restored ${latest.name}!`);
       } catch (e) {
         console.error(e);
-        setDriveStatus('Restore failed.');
+        setDriveStatus('Restore error: ' + (e.message || e));
         showToast('Drive restore failed');
       }
     }
