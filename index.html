@@ -83,6 +83,32 @@
     .animate-shake {
       animation: shake 0.28s ease-in-out;
     }
+
+    /* Print / Save PDF Styling for Split Groups */
+    @media print {
+      #desktopSidebar, #bottomNav, #addPersonFab, #sampleDataBanner, #modalOverlay, #toast, #homeView, #settingsView, #detailView, .no-print {
+        display: none !important;
+      }
+      body, #app, #splitView, #splitDetailView {
+        display: block !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        min-height: auto !important;
+        overflow: visible !important;
+      }
+      .print-only { display: block !important; }
+      #splitPrintArea {
+        display: block !important;
+        padding: 16px !important;
+      }
+      table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; }
+    }
+    .print-only { display: none; }
+
   </style>
   <!-- PWA & App Icon Setup -->
   <meta name="application-name" content="HisabBook">
@@ -175,6 +201,12 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
         Ledger
+      </button>
+      <button onclick="switchTab('split')" id="sideSplitBtn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        Split & Groups
       </button>
       <button onclick="switchTab('settings')" id="sideSettingsBtn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -326,6 +358,50 @@
         </svg>
         Add Person
       </button>
+    </div>
+
+    <!-- ======================= SPLIT & GROUPS VIEW ======================= -->
+    <div id="splitView" class="hidden flex-col flex-1 min-h-screen bg-slate-50 pb-24 lg:pb-10">
+      <header class="bg-gradient-to-br from-slate-900 via-brand-900 to-brand-800 text-white px-4 lg:px-6 pt-5 pb-4 shadow-md sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto w-full flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold tracking-tight">Split & Groups</h2>
+            <p class="text-xs text-slate-300 mt-0.5">Splitwise-style bills with minimum transfers, chat summary & PDF</p>
+          </div>
+          <button onclick="openCreateGroupModal()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            New Group
+          </button>
+        </div>
+      </header>
+
+      <main id="groupListContainer" class="flex-1 w-full max-w-6xl mx-auto px-4 lg:px-6 py-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 content-start"></main>
+    </div>
+
+    <!-- ======================= SPLIT GROUP DETAIL VIEW ======================= -->
+    <div id="splitDetailView" class="hidden flex-col flex-1 min-h-screen bg-slate-50 pb-28 lg:pb-12">
+      <header class="no-print sticky top-0 z-30 bg-gradient-to-br from-slate-900 via-brand-900 to-brand-800 text-white shadow-md">
+        <div class="max-w-5xl mx-auto w-full px-3 lg:px-6 pt-3.5 pb-3 flex items-center gap-2">
+          <button onclick="backToSplitGroups()" aria-label="Back" class="p-2 rounded-xl hover:bg-white/15 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div class="flex-1 min-w-0">
+            <h2 id="splitDetailTitle" class="text-base font-bold truncate leading-tight">Group Name</h2>
+            <p id="splitDetailMeta" class="text-[11px] text-slate-300 truncate">0 members • ₹0 total</p>
+          </div>
+          <button onclick="openShareSplitModal()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm transition shrink-0">
+            Share / PDF
+          </button>
+          <button onclick="deleteActiveGroup()" title="Delete Group" class="p-2 rounded-xl hover:bg-white/15 text-rose-300 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="splitDetailBody" class="no-print w-full max-w-5xl mx-auto px-4 lg:px-6 py-4 space-y-4"></div>
+
+      <!-- Hidden Print-Only Clean A4 Summary -->
+      <div id="splitPrintArea" class="print-only"></div>
     </div>
 
     <!-- ======================= SETTINGS VIEW ======================= -->
@@ -539,6 +615,12 @@
         </svg>
         <span class="text-[10px]">Ledger</span>
       </button>
+      <button onclick="switchTab('split')" id="navSplitBtn" class="flex flex-col items-center gap-0.5 py-1 px-5 rounded-xl text-slate-400 font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-[10px]">Split</span>
+      </button>
       <button onclick="switchTab('settings')" id="navSettingsBtn" class="flex flex-col items-center gap-0.5 py-1 px-5 rounded-xl text-slate-400 font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -679,6 +761,106 @@
       </button>
     </div>
 
+    <!-- Create Group Modal -->
+    <div id="createGroupModal" class="hidden w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Create Split Group</h3>
+        <button onclick="closeAllModals()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="saveNewGroup(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Group Name *</label>
+          <input id="grpNameInput" type="text" required placeholder="e.g. Coorg Trip, Flat Rent, Dinner" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/30" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Members (comma separated) *</label>
+          <input id="grpMembersInput" type="text" required placeholder="e.g. Prajwal, Rahul, Priya, Arjun" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/30" />
+          <p class="text-[11px] text-slate-400 mt-1">Tip: Include your own name first so "Sync to Ledger" knows which share is yours.</p>
+        </div>
+        <div id="grpLedgerQuickPick" class="flex flex-wrap gap-1.5"></div>
+        <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold py-3 rounded-xl shadow-md">Create Group</button>
+      </form>
+    </div>
+
+    <!-- Add Split Expense Modal -->
+    <div id="splitExpenseModal" class="hidden w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Add Group Expense</h3>
+        <button onclick="closeAllModals()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="saveSplitExpense(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Description *</label>
+          <input id="seTitleInput" type="text" required placeholder="e.g. Hotel, Petrol, Dinner" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/30" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹) *</label>
+            <input id="seAmountInput" type="number" step="0.01" min="0.01" required placeholder="0" oninput="refreshExactSharePreview()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-600/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+            <input id="seDateInput" type="date" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-600/30" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Paid By</label>
+            <select id="sePaidBySelect" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Split Type</label>
+            <select id="seSplitTypeSelect" onchange="toggleSplitTypeUI()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none">
+              <option value="equal">Equal Split</option>
+              <option value="exact">Exact ₹ Amounts</option>
+            </select>
+          </div>
+        </div>
+        <div id="seEqualBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="text-[11px] font-semibold text-slate-600 mb-2">Split equally among:</div>
+          <div id="seEqualChecks" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="seExactBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between text-[11px] font-semibold text-slate-600">
+            <span>Enter exact ₹ per person</span>
+            <span id="seExactSumLabel" class="text-slate-500">Total: ₹0</span>
+          </div>
+          <div id="seExactInputs" class="space-y-2"></div>
+        </div>
+        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl shadow-md">Save Expense</button>
+      </form>
+    </div>
+
+    <!-- Share Split Summary (Copy-Paste / WhatsApp / PDF) Modal -->
+    <div id="shareSplitModal" class="hidden w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900">Share Split Summary</h3>
+        <button onclick="closeAllModals()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 mb-2 cursor-pointer">
+        <input id="shareItemizedToggle" type="checkbox" checked onchange="refreshShareSplitPreview()" class="rounded border-slate-300 text-brand-700 focus:ring-brand-600" />
+        Include full itemized expense list
+      </label>
+      <textarea id="shareSplitText" rows="10" readonly class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono leading-relaxed text-slate-800 focus:outline-none"></textarea>
+      <div class="grid grid-cols-2 gap-2.5 mt-3">
+        <button onclick="copySplitSummary()" class="py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs shadow-sm">Copy for Chat</button>
+        <a id="shareSplitWaLink" href="#" target="_blank" class="py-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-xs flex items-center justify-center shadow-sm">WhatsApp</a>
+      </div>
+      <button onclick="printSplitPDF()" class="w-full mt-2 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        Save / Print PDF
+      </button>
+    </div>
+
     <!-- Set PIN Modal -->
     <div id="setPinModal" class="hidden w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl animate-slide-up mx-4 mb-6 sm:mb-0">
       <h3 class="text-base font-bold text-slate-900">Set 4-Digit App PIN</h3>
@@ -711,6 +893,7 @@
 
   <script>
     const STORAGE_KEY = 'hisabbook_data_v2';
+    const GROUPS_KEY = 'hisabbook_groups_v1';
     const SETTINGS_KEY = 'hisabbook_settings_v2';
     const SAMPLE_FLAG_KEY = 'hisabbook_is_sample_v2';
     const DRIVE_BACKUP_NAME = 'hisabbook_backup.json';
@@ -723,6 +906,8 @@
 
     let state = {
       contacts: [],
+      groups: [],
+      activeGroupId: null,
       settings: {
         pinEnabled: false,
         pinCode: '',
@@ -897,6 +1082,9 @@
           state.contacts = JSON.parse(rawContacts) || [];
         }
 
+        const rawGroups = localStorage.getItem(GROUPS_KEY);
+        state.groups = rawGroups ? (JSON.parse(rawGroups) || []) : [];
+
         const rawSettings = localStorage.getItem(SETTINGS_KEY);
         if (rawSettings) {
           const parsed = JSON.parse(rawSettings);
@@ -936,28 +1124,41 @@
 
       document.getElementById('detailView').classList.add('hidden');
       document.getElementById('detailView').classList.remove('flex');
+      document.getElementById('splitDetailView').classList.add('hidden');
+      document.getElementById('splitDetailView').classList.remove('flex');
       document.getElementById('homeView').classList.toggle('hidden', tab !== 'ledger');
+      document.getElementById('splitView').classList.toggle('hidden', tab !== 'split');
+      document.getElementById('splitView').classList.toggle('flex', tab === 'split');
       document.getElementById('settingsView').classList.toggle('hidden', tab !== 'settings');
       document.getElementById('settingsView').classList.toggle('flex', tab === 'settings');
       document.getElementById('addPersonFab').classList.toggle('hidden', tab !== 'ledger');
       document.getElementById('bottomNav').classList.remove('hidden');
 
+      const navActive = 'flex flex-col items-center gap-0.5 py-1 px-5 rounded-xl text-brand-700 font-bold transition';
+      const navIdle = 'flex flex-col items-center gap-0.5 py-1 px-5 rounded-xl text-slate-400 font-semibold transition';
+      const sideActive = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white/15 text-white transition';
+      const sideIdle = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition';
+
       const ledgerBtn = document.getElementById('navLedgerBtn');
+      const splitBtn = document.getElementById('navSplitBtn');
       const settingsBtn = document.getElementById('navSettingsBtn');
       const sideLedger = document.getElementById('sideLedgerBtn');
+      const sideSplit = document.getElementById('sideSplitBtn');
       const sideSettings = document.getElementById('sideSettingsBtn');
+
+      if (ledgerBtn) ledgerBtn.className = tab === 'ledger' ? navActive : navIdle;
+      if (splitBtn) splitBtn.className = tab === 'split' ? navActive : navIdle;
+      if (settingsBtn) settingsBtn.className = tab === 'settings' ? navActive : navIdle;
+      if (sideLedger) sideLedger.className = tab === 'ledger' ? sideActive : sideIdle;
+      if (sideSplit) sideSplit.className = tab === 'split' ? sideActive : sideIdle;
+      if (sideSettings) sideSettings.className = tab === 'settings' ? sideActive : sideIdle;
+
       if (tab === 'ledger') {
-        ledgerBtn.className = 'flex flex-col items-center gap-0.5 py-1 px-5 rounded-xl text-brand-700 font-bold transition';
-        settingsBtn.className = 'flex flex-col items-center gap-0.5 py-1 px-5 rounded-xl text-slate-400 font-semibold transition';
-        if (sideLedger) sideLedger.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white/15 text-white transition';
-        if (sideSettings) sideSettings.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition';
         renderDashboard();
         renderContactList();
+      } else if (tab === 'split') {
+        renderSplitGroups();
       } else {
-        settingsBtn.className = 'flex flex-col items-center gap-0.5 py-1 px-5 rounded-xl text-brand-700 font-bold transition';
-        ledgerBtn.className = 'flex flex-col items-center gap-0.5 py-1 px-5 rounded-xl text-slate-400 font-semibold transition';
-        if (sideSettings) sideSettings.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white/15 text-white transition';
-        if (sideLedger) sideLedger.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition';
         syncSettingsUI();
       }
       updateSampleBanner();
@@ -1186,7 +1387,7 @@
     // ================= MODALS =================
     function showModal(id) {
       document.getElementById('modalOverlay').classList.remove('hidden');
-      ['personModal', 'transactionModal', 'smsModal', 'setPinModal', 'confirmModal'].forEach(m => {
+      ['personModal', 'transactionModal', 'smsModal', 'createGroupModal', 'splitExpenseModal', 'shareSplitModal', 'setPinModal', 'confirmModal'].forEach(m => {
         document.getElementById(m).classList.toggle('hidden', m !== id);
       });
     }
@@ -1672,6 +1873,7 @@
         const payload = JSON.stringify({
           exportedAt: new Date().toISOString(),
           contacts: state.contacts,
+          groups: state.groups,
           templates: state.settings.templates
         }, null, 2);
 
@@ -1742,6 +1944,7 @@
         if (!res.ok) throw new Error('Drive download failed');
         const parsed = await res.json();
         state.contacts = Array.isArray(parsed) ? parsed : (parsed.contacts || []);
+        if (Array.isArray(parsed.groups)) { state.groups = parsed.groups; saveGroups(); }
         if (parsed.templates) state.settings.templates = { ...DEFAULT_TEMPLATES, ...parsed.templates };
         localStorage.removeItem(SAMPLE_FLAG_KEY);
         saveContacts();
@@ -1804,6 +2007,481 @@
         showToast('All data cleared');
       };
       showModal('confirmModal');
+    }
+
+    // ================= SPLIT & GROUPS (SPLITWISE ENGINE) =================
+    function saveGroups() {
+      try { localStorage.setItem(GROUPS_KEY, JSON.stringify(state.groups)); }
+      catch (e) { showToast('Could not save split groups'); }
+    }
+
+    function computeGroupBalances(group) {
+      const paid = {};
+      const owed = {};
+      (group.members || []).forEach(m => { paid[m] = 0; owed[m] = 0; });
+      let total = 0;
+
+      (group.expenses || []).forEach(ex => {
+        const amt = Number(ex.amount) || 0;
+        total += amt;
+        if (paid[ex.paidBy] === undefined) paid[ex.paidBy] = 0;
+        paid[ex.paidBy] += amt;
+
+        if (ex.shares && typeof ex.shares === 'object') {
+          Object.entries(ex.shares).forEach(([m, share]) => {
+            if (owed[m] === undefined) owed[m] = 0;
+            owed[m] += Number(share) || 0;
+          });
+        }
+      });
+
+      const net = {};
+      Object.keys({ ...paid, ...owed }).forEach(m => {
+        net[m] = Math.round(((paid[m] || 0) - (owed[m] || 0)) * 100) / 100;
+      });
+      return { total: Math.round(total * 100) / 100, paid, owed, net };
+    }
+
+    function simplifyDebts(netMap) {
+      const debtors = [];
+      const creditors = [];
+      Object.entries(netMap).forEach(([name, bal]) => {
+        const rounded = Math.round(bal * 100) / 100;
+        if (rounded < -0.01) debtors.push({ name, amt: -rounded });
+        else if (rounded > 0.01) creditors.push({ name, amt: rounded });
+      });
+      debtors.sort((a, b) => b.amt - a.amt);
+      creditors.sort((a, b) => b.amt - a.amt);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const d = debtors[i], c = creditors[j];
+        const amt = Math.round(Math.min(d.amt, c.amt) * 100) / 100;
+        if (amt > 0.01) transfers.push({ from: d.name, to: c.name, amount: amt });
+        d.amt = Math.round((d.amt - amt) * 100) / 100;
+        c.amt = Math.round((c.amt - amt) * 100) / 100;
+        if (d.amt <= 0.01) i++;
+        if (c.amt <= 0.01) j++;
+      }
+      return transfers;
+    }
+
+    function renderSplitGroups() {
+      const container = document.getElementById('groupListContainer');
+      if (!container) return;
+      if (!state.groups || state.groups.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-16 px-6">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <p class="text-sm font-bold text-slate-700">No split groups yet</p>
+            <p class="text-xs text-slate-400 mt-1">Create a group for trips, flat rent, or dinners to auto-calculate who pays whom.</p>
+            <button onclick="openCreateGroupModal()" class="mt-4 px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shadow-sm">+ Create First Group</button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = state.groups.map(g => {
+        const { total } = computeGroupBalances(g);
+        const expCount = (g.expenses || []).length;
+        return `
+          <button onclick="openSplitGroup('${g.id}')" class="text-left bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-brand-600/40 active:scale-[0.99] transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-base font-bold text-slate-900 truncate">${escapeHtml(g.name)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-50 text-brand-700 shrink-0">${(g.members || []).length} members</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1 truncate">${(g.members || []).map(escapeHtml).join(', ')}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-[11px] text-slate-400 font-medium">${expCount} expense${expCount === 1 ? '' : 's'}</span>
+              <span class="text-base font-extrabold text-brand-700 tabular-nums">${formatINR(total)}</span>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function openCreateGroupModal() {
+      document.getElementById('grpNameInput').value = '';
+      document.getElementById('grpMembersInput').value = '';
+      const pickDiv = document.getElementById('grpLedgerQuickPick');
+      if (state.contacts.length > 0) {
+        pickDiv.innerHTML = `<div class="w-full text-[10px] font-bold uppercase text-slate-400 mt-1">Quick add from Ledger:</div>` +
+          state.contacts.slice(0, 8).map(c =>
+            `<button type="button" onclick="appendLedgerMember('${escapeHtml(c.name)}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 transition">+ ${escapeHtml(c.name)}</button>`
+          ).join('');
+      } else {
+        pickDiv.innerHTML = '';
+      }
+      showModal('createGroupModal');
+    }
+
+    function appendLedgerMember(name) {
+      const inp = document.getElementById('grpMembersInput');
+      const list = inp.value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!list.includes(name)) list.push(name);
+      inp.value = list.join(', ');
+    }
+
+    function saveNewGroup(e) {
+      e.preventDefault();
+      const name = document.getElementById('grpNameInput').value.trim();
+      const members = [...new Set(document.getElementById('grpMembersInput').value.split(',').map(s => s.trim()).filter(Boolean))];
+      if (!name || members.length < 2) return showToast('Enter a name and at least 2 members');
+      const grp = { id: 'g_' + Date.now(), name, members, expenses: [], settledKeys: [] };
+      state.groups.unshift(grp);
+      saveGroups();
+      closeAllModals();
+      openSplitGroup(grp.id);
+      showToast('Group created!');
+    }
+
+    function openSplitGroup(groupId) {
+      state.activeGroupId = groupId;
+      document.getElementById('splitView').classList.add('hidden');
+      document.getElementById('splitView').classList.remove('flex');
+      document.getElementById('splitDetailView').classList.remove('hidden');
+      document.getElementById('splitDetailView').classList.add('flex');
+      renderSplitDetail();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function backToSplitGroups() {
+      state.activeGroupId = null;
+      switchTab('split');
+    }
+
+    function deleteActiveGroup() {
+      const g = state.groups.find(x => x.id === state.activeGroupId);
+      if (!g) return;
+      document.getElementById('confirmTitle').textContent = `Delete "${g.name}"?`;
+      document.getElementById('confirmMessage').textContent = 'This removes the group and all its split expenses permanently.';
+      document.getElementById('confirmActionBtn').onclick = () => {
+        state.groups = state.groups.filter(x => x.id !== g.id);
+        saveGroups();
+        closeAllModals();
+        backToSplitGroups();
+        showToast('Group deleted');
+      };
+      showModal('confirmModal');
+    }
+
+    function renderSplitDetail() {
+      const g = state.groups.find(x => x.id === state.activeGroupId);
+      if (!g) return backToSplitGroups();
+      const { total, paid, net } = computeGroupBalances(g);
+      const transfers = simplifyDebts(net);
+      g.settledKeys = g.settledKeys || [];
+
+      document.getElementById('splitDetailTitle').textContent = g.name;
+      document.getElementById('splitDetailMeta').textContent = `${g.members.length} members • ${formatINR(total)} total spent`;
+
+      const body = document.getElementById('splitDetailBody');
+      body.innerHTML = `
+        <!-- Summary Strip -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+            <div class="text-[11px] text-slate-400 font-semibold uppercase">Total Spent</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">${formatINR(total)}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+            <div class="text-[11px] text-slate-400 font-semibold uppercase">Members</div>
+            <div class="text-xl font-extrabold text-brand-700 mt-0.5 tabular-nums">${g.members.length}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+            <div class="text-[11px] text-slate-400 font-semibold uppercase">Expenses</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-0.5 tabular-nums">${(g.expenses || []).length}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+            <div class="text-[11px] text-slate-400 font-semibold uppercase">Transfers Needed</div>
+            <div class="text-xl font-extrabold text-emerald-600 mt-0.5 tabular-nums">${transfers.length}</div>
+          </div>
+        </div>
+
+        <!-- Final Settlement (Minimum Transfers) -->
+        <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Final Settlement (Simplified)</h3>
+              <p class="text-[11px] text-slate-500">Minimum transfers needed to settle everyone to ₹0</p>
+            </div>
+            <button onclick="syncGroupToLedger()" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-[11px] font-bold transition">
+              Sync to Ledger
+            </button>
+          </div>
+          ${transfers.length === 0 ? `<div class="text-xs text-emerald-600 font-semibold bg-emerald-50 rounded-xl p-3">All settled! No payments pending.</div>` : `
+            <div class="space-y-2">
+              ${transfers.map(tr => {
+                const key = `${tr.from}->${tr.to}:${tr.amount}`;
+                const done = g.settledKeys.includes(key);
+                return `
+                  <label class="flex items-center justify-between gap-3 p-3 rounded-xl border ${done ? 'bg-slate-50 border-slate-200 opacity-65' : 'bg-emerald-50/40 border-emerald-200/70'} cursor-pointer transition">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleTransferSettled('${escapeHtml(key)}')" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                      <span class="text-xs font-bold text-slate-800 ${done ? 'line-through' : ''} truncate">${escapeHtml(tr.from)} → ${escapeHtml(tr.to)}</span>
+                    </div>
+                    <span class="text-sm font-extrabold text-emerald-700 tabular-nums shrink-0 ${done ? 'line-through' : ''}">${formatINR(tr.amount)}</span>
+                  </label>`;
+              }).join('')}
+            </div>`}
+        </section>
+
+        <!-- Member Balances -->
+        <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-900">Member Totals</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            ${g.members.map(m => {
+              const n = net[m] || 0;
+              return `
+                <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                  <div>
+                    <div class="font-bold text-slate-800">${escapeHtml(m)}</div>
+                    <div class="text-[10px] text-slate-400">Paid ${formatINR(paid[m] || 0)}</div>
+                  </div>
+                  <div class="font-extrabold tabular-nums ${n > 0.01 ? 'text-receive-600' : n < -0.01 ? 'text-pay-600' : 'text-slate-400'}">
+                    ${n > 0.01 ? '+' : n < -0.01 ? '-' : ''}${formatINR(n)}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Expenses List -->
+        <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Expenses</h3>
+            <button onclick="openSplitExpenseModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm">+ Add Expense</button>
+          </div>
+          ${(g.expenses || []).length === 0 ? `<div class="text-xs text-slate-400 text-center py-6">No expenses yet. Tap "+ Add Expense" to start splitting.</div>` : `
+            <div class="divide-y divide-slate-100">
+              ${[...g.expenses].sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(ex => `
+                <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-800 truncate">${escapeHtml(ex.title)}</div>
+                    <div class="text-[11px] text-slate-400">${formatDate(ex.date)} • Paid by <strong class="text-slate-600">${escapeHtml(ex.paidBy)}</strong> (${ex.splitType === 'exact' ? 'Exact' : 'Equal'})</div>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <span class="font-extrabold text-slate-900 tabular-nums">${formatINR(ex.amount)}</span>
+                    <button onclick="deleteSplitExpense('${ex.id}')" class="text-rose-500 hover:underline font-semibold text-[11px]">Delete</button>
+                  </div>
+                </div>`).join('')}
+            </div>`}
+        </section>
+      `;
+
+      // Update Print-Only Area
+      document.getElementById('splitPrintArea').innerHTML = `
+        <div style="font-family:Inter,Arial,sans-serif; color:#0f172a; max-width:720px; margin:0 auto;">
+          <h1 style="font-size:22px; font-weight:800; margin:0;">${escapeHtml(g.name)} — Split Summary</h1>
+          <p style="font-size:12px; color:#475569; margin:4px 0 16px;">Generated via HisabBook • ${formatDate(getTodayISO())} • ${g.members.length} Members • Total Spent: ${formatINR(total)}</p>
+
+          <h2 style="font-size:14px; font-weight:700; margin:16px 0 6px;">1. Who Paid What</h2>
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead><tr style="background:#f1f5f9;"><th style="text-align:left;padding:6px;border:1px solid #cbd5e1;">Member</th><th style="text-align:right;padding:6px;border:1px solid #cbd5e1;">Total Paid</th><th style="text-align:right;padding:6px;border:1px solid #cbd5e1;">Net Balance</th></tr></thead>
+            <tbody>
+              ${g.members.map(m => {
+                const n = net[m] || 0;
+                return `<tr><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(m)}</td><td style="text-align:right;padding:6px;border:1px solid #cbd5e1;">${formatINR(paid[m] || 0)}</td><td style="text-align:right;padding:6px;border:1px solid #cbd5e1;font-weight:700;">${n > 0.01 ? '+' : n < -0.01 ? '-' : ''}${formatINR(n)}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+
+          <h2 style="font-size:14px; font-weight:700; margin:18px 0 6px;">2. Final Settlement (Minimum Transfers)</h2>
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead><tr style="background:#f1f5f9;"><th style="text-align:left;padding:6px;border:1px solid #cbd5e1;">From → To</th><th style="text-align:right;padding:6px;border:1px solid #cbd5e1;">Amount</th></tr></thead>
+            <tbody>
+              ${transfers.length ? transfers.map(tr => `<tr><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(tr.from)} → ${escapeHtml(tr.to)}</td><td style="text-align:right;padding:6px;border:1px solid #cbd5e1;font-weight:700;">${formatINR(tr.amount)}</td></tr>`).join('') : `<tr><td colspan="2" style="padding:6px;border:1px solid #cbd5e1;">All settled!</td></tr>`}
+            </tbody>
+          </table>
+
+          <h2 style="font-size:14px; font-weight:700; margin:18px 0 6px;">3. Itemized Expenses</h2>
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead><tr style="background:#f1f5f9;"><th style="text-align:left;padding:6px;border:1px solid #cbd5e1;">Date</th><th style="text-align:left;padding:6px;border:1px solid #cbd5e1;">Description</th><th style="text-align:left;padding:6px;border:1px solid #cbd5e1;">Paid By</th><th style="text-align:right;padding:6px;border:1px solid #cbd5e1;">Amount</th></tr></thead>
+            <tbody>
+              ${(g.expenses || []).map(ex => `<tr><td style="padding:6px;border:1px solid #cbd5e1;">${formatDate(ex.date)}</td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(ex.title)}</td><td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(ex.paidBy)}</td><td style="text-align:right;padding:6px;border:1px solid #cbd5e1;">${formatINR(ex.amount)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function toggleTransferSettled(key) {
+      const g = state.groups.find(x => x.id === state.activeGroupId);
+      if (!g) return;
+      g.settledKeys = g.settledKeys || [];
+      if (g.settledKeys.includes(key)) g.settledKeys = g.settledKeys.filter(k => k !== key);
+      else g.settledKeys.push(key);
+      saveGroups();
+      renderSplitDetail();
+    }
+
+    function openSplitExpenseModal() {
+      const g = state.groups.find(x => x.id === state.activeGroupId);
+      if (!g) return;
+      document.getElementById('seTitleInput').value = '';
+      document.getElementById('seAmountInput').value = '';
+      document.getElementById('seDateInput').value = getTodayISO();
+      document.getElementById('sePaidBySelect').innerHTML = g.members.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      document.getElementById('seSplitTypeSelect').value = 'equal';
+      document.getElementById('seEqualChecks').innerHTML = g.members.map(m => `
+        <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium cursor-pointer">
+          <input type="checkbox" class="se-eq-cb rounded border-slate-300 text-brand-700" value="${escapeHtml(m)}" checked />
+          ${escapeHtml(m)}
+        </label>`).join('');
+      document.getElementById('seExactInputs').innerHTML = g.members.map(m => `
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-medium text-slate-700 truncate">${escapeHtml(m)}</span>
+          <input type="number" step="0.01" min="0" value="0" data-member="${escapeHtml(m)}" oninput="refreshExactSharePreview()" class="se-ex-inp w-28 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-right font-bold" />
+        </div>`).join('');
+      toggleSplitTypeUI();
+      showModal('splitExpenseModal');
+    }
+
+    function toggleSplitTypeUI() {
+      const t = document.getElementById('seSplitTypeSelect').value;
+      document.getElementById('seEqualBox').classList.toggle('hidden', t !== 'equal');
+      document.getElementById('seExactBox').classList.toggle('hidden', t !== 'exact');
+      refreshExactSharePreview();
+    }
+
+    function refreshExactSharePreview() {
+      const label = document.getElementById('seExactSumLabel');
+      if (!label) return;
+      const amt = parseFloat(document.getElementById('seAmountInput').value) || 0;
+      let sum = 0;
+      document.querySelectorAll('.se-ex-inp').forEach(inp => sum += parseFloat(inp.value) || 0);
+      sum = Math.round(sum * 100) / 100;
+      label.textContent = `Sum: ${formatINR(sum)} / ${formatINR(amt)}`;
+      label.className = Math.abs(sum - amt) < 0.02 ? 'text-emerald-600 font-bold' : 'text-rose-500 font-bold';
+    }
+
+    function saveSplitExpense(e) {
+      e.preventDefault();
+      const g = state.groups.find(x => x.id === state.activeGroupId);
+      if (!g) return;
+      const title = document.getElementById('seTitleInput').value.trim();
+      const amount = parseFloat(document.getElementById('seAmountInput').value);
+      const date = document.getElementById('seDateInput').value || getTodayISO();
+      const paidBy = document.getElementById('sePaidBySelect').value;
+      const splitType = document.getElementById('seSplitTypeSelect').value;
+      if (!title || !amount || amount <= 0) return;
+
+      const shares = {};
+      if (splitType === 'equal') {
+        const chosen = [...document.querySelectorAll('.se-eq-cb:checked')].map(el => el.value);
+        if (chosen.length === 0) return showToast('Select at least 1 person');
+        const per = Math.round((amount / chosen.length) * 100) / 100;
+        chosen.forEach(m => { shares[m] = per; });
+      } else {
+        let sum = 0;
+        document.querySelectorAll('.se-ex-inp').forEach(inp => {
+          const val = parseFloat(inp.value) || 0;
+          if (val > 0) shares[inp.dataset.member] = val;
+          sum += val;
+        });
+        if (Math.abs(sum - amount) > 0.05) return showToast(`Exact shares (${formatINR(sum)}) must equal ${formatINR(amount)}`);
+      }
+
+      g.expenses.push({ id: 'se_' + Date.now(), title, amount, date, paidBy, splitType, shares });
+      saveGroups();
+      closeAllModals();
+      renderSplitDetail();
+      showToast('Expense added!');
+    }
+
+    function deleteSplitExpense(expId) {
+      const g = state.groups.find(x => x.id === state.activeGroupId);
+      if (!g) return;
+      g.expenses = (g.expenses || []).filter(x => x.id !== expId);
+      saveGroups();
+      renderSplitDetail();
+      showToast('Expense deleted');
+    }
+
+    function buildSplitShareText(g, includeItemized) {
+      const { total, paid, net } = computeGroupBalances(g);
+      const transfers = simplifyDebts(net);
+      let lines = [];
+      lines.push(`*${g.name} — Split Summary*`);
+      lines.push(`Total Spent: ${formatINR(total)} (${g.members.length} members)`);
+      lines.push('');
+      lines.push('*Who Paid:*');
+      g.members.forEach(m => lines.push(`• ${m}: ${formatINR(paid[m] || 0)}`));
+      lines.push('');
+      lines.push('*Final Settlement (Minimum Transfers):*');
+      if (transfers.length === 0) lines.push('• All settled!');
+      else transfers.forEach(tr => lines.push(`• ${tr.from} → ${tr.to}: ${formatINR(tr.amount)}`));
+      if (includeItemized && (g.expenses || []).length > 0) {
+        lines.push('');
+        lines.push('*Expenses:*');
+        g.expenses.forEach(ex => lines.push(`• ${ex.title} — ${formatINR(ex.amount)} (Paid by ${ex.paidBy})`));
+      }
+      lines.push('');
+      lines.push('Generated via HisabBook');
+      return lines.join('\n');
+    }
+
+    function openShareSplitModal() {
+      refreshShareSplitPreview();
+      showModal('shareSplitModal');
+    }
+
+    function refreshShareSplitPreview() {
+      const g = state.groups.find(x => x.id === state.activeGroupId);
+      if (!g) return;
+      const includeItemized = document.getElementById('shareItemizedToggle').checked;
+      const text = buildSplitShareText(g, includeItemized);
+      document.getElementById('shareSplitText').value = text;
+      document.getElementById('shareSplitWaLink').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    }
+
+    function copySplitSummary() {
+      const ta = document.getElementById('shareSplitText');
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Copied for chat!');
+      } catch (e) {
+        showToast('Copy failed');
+      }
+    }
+
+    function printSplitPDF() {
+      closeAllModals();
+      setTimeout(() => window.print(), 150);
+    }
+
+    function syncGroupToLedger() {
+      const g = state.groups.find(x => x.id === state.activeGroupId);
+      if (!g) return;
+      const me = g.members[0];
+      const { net } = computeGroupBalances(g);
+      const transfers = simplifyDebts(net).filter(tr => tr.from === me || tr.to === me);
+      if (transfers.length === 0) return showToast(`No pending settlements for ${me}`);
+
+      transfers.forEach(tr => {
+        const other = tr.from === me ? tr.to : tr.from;
+        const type = tr.to === me ? 'gave' : 'got';
+        let contact = state.contacts.find(c => c.name.toLowerCase() === other.toLowerCase());
+        if (!contact) {
+          contact = { id: 'c_' + Date.now() + Math.floor(Math.random() * 100), name: other, phone: 'Added via Split', dueDate: '', transactions: [] };
+          state.contacts.unshift(contact);
+        }
+        contact.transactions.push({
+          id: 't_' + Date.now() + Math.floor(Math.random() * 1000),
+          type,
+          amount: tr.amount,
+          note: `${g.name} — split settlement`,
+          date: getTodayISO(),
+          dueDate: '',
+          history: []
+        });
+      });
+      localStorage.removeItem(SAMPLE_FLAG_KEY);
+      saveContacts();
+      showToast(`Synced ${transfers.length} settlement(s) for ${me} to Ledger!`);
     }
 
     // Init
