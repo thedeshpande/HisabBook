@@ -105,7 +105,7 @@
     }
   </script>
 </head>
-<body class="text-slate-800 antialiased flex justify-center min-h-screen">
+<body class="text-slate-800 antialiased bg-slate-50 min-h-screen flex">
 
   <!-- PIN Lock Overlay (Only shown when PIN is enabled & app is locked) -->
   <div id="pinLockScreen" class="hidden fixed inset-0 z-[100] bg-gradient-to-br from-slate-900 via-brand-900 to-brand-800 text-white flex flex-col items-center justify-center p-6">
@@ -145,14 +145,65 @@
     </div>
   </div>
 
-  <!-- Main Mobile-First App Shell -->
-  <div id="app" class="w-full max-w-md bg-slate-50 min-h-screen flex flex-col relative shadow-2xl shadow-slate-400/50 overflow-x-hidden">
+  <!-- Desktop Sidebar (Visible on Laptop / Wide Tablet >= lg) -->
+  <aside id="desktopSidebar" class="hidden lg:flex flex-col w-64 shrink-0 bg-gradient-to-b from-slate-900 via-brand-900 to-brand-800 text-white h-screen sticky top-0 z-30 shadow-xl">
+    <div class="p-5 flex items-center gap-3 border-b border-white/10">
+      <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20 shrink-0">
+        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+      </div>
+      <div>
+        <div class="font-bold text-base tracking-tight leading-none">HisabBook</div>
+        <div class="text-[11px] text-slate-300 mt-1 flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+          100% Offline • Local
+        </div>
+      </div>
+    </div>
+
+    <div class="px-4 pt-4 pb-2">
+      <button onclick="openAddPersonModal()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Add Person
+      </button>
+    </div>
+
+    <nav class="flex-1 px-3 py-2 space-y-1">
+      <button onclick="switchTab('ledger')" id="sideLedgerBtn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white/15 text-white transition">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        Ledger
+      </button>
+      <button onclick="switchTab('settings')" id="sideSettingsBtn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        Settings & Backup
+      </button>
+    </nav>
+
+    <div class="p-3 border-t border-white/10">
+      <button id="sideLockBtn" onclick="lockAppNow()" class="hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        Lock App
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Responsive App Shell -->
+  <div id="app" class="flex-1 min-w-0 bg-slate-50 min-h-screen flex flex-col relative overflow-x-hidden">
 
     <!-- ======================= HOME / LEDGER VIEW ======================= -->
     <div id="homeView" class="flex flex-col flex-1 min-h-screen">
 
       <!-- Sticky Dashboard Header -->
       <header class="bg-gradient-to-br from-slate-900 via-brand-900 to-brand-800 text-white shadow-lg">
+        <div class="max-w-6xl mx-auto w-full">
         <div class="px-4 pt-4 pb-3 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20">
@@ -219,11 +270,13 @@
             </button>
           </div>
         </div>
+        </div>
       </header>
 
       <!-- Search & Filter Pills -->
-      <div class="px-4 pt-3 pb-2 bg-slate-50 sticky top-0 z-20 border-b border-slate-200/70">
-        <div class="relative">
+      <div class="px-4 lg:px-6 pt-3 pb-2 bg-slate-50 sticky top-0 z-20 border-b border-slate-200/70">
+        <div class="max-w-6xl mx-auto w-full flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+        <div class="relative flex-1 md:max-w-sm">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
           </svg>
@@ -246,15 +299,16 @@
           <button data-filter="overdue" onclick="setFilter('overdue')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition active:scale-95">Overdue</button>
           <button data-filter="settled" onclick="setFilter('settled')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition active:scale-95">Settled</button>
         </div>
+        </div>
       </div>
 
       <!-- Contact Cards List -->
-      <main id="contactListContainer" class="flex-1 px-4 py-3 pb-36 space-y-2.5 overflow-y-auto">
+      <main id="contactListContainer" class="flex-1 w-full max-w-6xl mx-auto px-4 lg:px-6 py-4 pb-36 lg:pb-10 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 content-start">
         <!-- Populated dynamically -->
       </main>
 
       <!-- Sample Data Banner -->
-      <div id="sampleDataBanner" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[416px] z-20">
+      <div id="sampleDataBanner" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 lg:left-auto lg:right-6 -translate-x-1/2 lg:translate-x-0 w-[calc(100%-2rem)] max-w-[416px] z-20">
         <div class="bg-slate-900/90 backdrop-blur text-white text-xs px-3.5 py-2 rounded-xl flex items-center justify-between shadow-lg">
           <span class="text-slate-200">Viewing sample contacts</span>
           <button onclick="clearAllDataConfirm()" class="text-amber-400 font-semibold hover:text-amber-300 ml-2">Clear All</button>
@@ -265,7 +319,7 @@
       <button
         id="addPersonFab"
         onclick="openAddPersonModal()"
-        class="fixed bottom-20 right-4 sm:right-[calc(50%-208px)] z-30 bg-brand-700 hover:bg-brand-800 active:scale-95 text-white pl-4 pr-5 py-3 rounded-full shadow-xl shadow-brand-900/30 flex items-center gap-2 font-semibold text-sm transition"
+        class="lg:hidden fixed bottom-20 right-5 z-30 bg-brand-700 hover:bg-brand-800 active:scale-95 text-white pl-4 pr-5 py-3 rounded-full shadow-xl shadow-brand-900/30 flex items-center gap-2 font-semibold text-sm transition"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -276,12 +330,14 @@
 
     <!-- ======================= SETTINGS VIEW ======================= -->
     <div id="settingsView" class="hidden flex-col flex-1 min-h-screen bg-slate-50 pb-24">
-      <header class="bg-gradient-to-br from-slate-900 via-brand-900 to-brand-800 text-white px-4 pt-5 pb-4 shadow-md sticky top-0 z-20">
+      <header class="bg-gradient-to-br from-slate-900 via-brand-900 to-brand-800 text-white px-4 lg:px-6 pt-5 pb-4 shadow-md sticky top-0 z-20">
+        <div class="max-w-5xl mx-auto w-full">
         <h2 class="text-lg font-bold tracking-tight">Settings & Backup</h2>
         <p class="text-xs text-slate-300 mt-0.5">Security, Google Drive sync, templates & local data</p>
+        </div>
       </header>
 
-      <main class="p-4 space-y-4">
+      <main class="p-4 lg:p-6 max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
 
         <!-- 1. Security: 4-Digit PIN Lock -->
         <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
@@ -451,17 +507,18 @@
       </header>
 
       <!-- Khatabook Column Headers -->
-      <div class="grid grid-cols-12 px-4 py-2 bg-slate-100 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+      <div class="max-w-4xl mx-auto w-full grid grid-cols-12 px-4 py-2 bg-slate-100 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
         <div class="col-span-6">Entries</div>
         <div class="col-span-3 text-right text-pay-600">You Gave</div>
         <div class="col-span-3 text-right text-receive-600">You Got</div>
       </div>
 
       <!-- Transaction Timeline -->
-      <main id="transactionList" class="flex-1 px-3 py-2.5 pb-28 space-y-2 overflow-y-auto"></main>
+      <main id="transactionList" class="flex-1 w-full max-w-4xl mx-auto px-3 lg:px-4 py-3 pb-28 space-y-2 overflow-y-auto"></main>
 
       <!-- Fixed Bottom Action Buttons -->
-      <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur border-t border-slate-200 p-3 pb-4 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <div class="fixed bottom-0 left-0 right-0 lg:left-64 bg-white/95 backdrop-blur border-t border-slate-200 p-3 pb-4 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <div class="max-w-4xl mx-auto w-full">
         <div class="grid grid-cols-2 gap-3">
           <button onclick="openTransactionModal('gave')" class="bg-pay-600 hover:bg-pay-700 active:scale-[0.98] text-white font-bold py-3.5 rounded-xl shadow-md shadow-pay-600/20 flex items-center justify-center gap-1.5 text-sm transition">
             YOU GAVE ₹
@@ -470,11 +527,12 @@
             YOU GOT ₹
           </button>
         </div>
+        </div>
       </div>
     </div>
 
     <!-- Bottom Tab Navigation (Ledger / Settings) -->
-    <nav id="bottomNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur border-t border-slate-200 px-6 py-2 flex items-center justify-around z-30 shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
+    <nav id="bottomNav" class="lg:hidden fixed bottom-0 left-0 right-0 w-full bg-white/95 backdrop-blur border-t border-slate-200 px-6 py-2 flex items-center justify-around z-30 shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
       <button onclick="switchTab('ledger')" id="navLedgerBtn" class="flex flex-col items-center gap-0.5 py-1 px-5 rounded-xl text-brand-700 font-bold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -886,14 +944,20 @@
 
       const ledgerBtn = document.getElementById('navLedgerBtn');
       const settingsBtn = document.getElementById('navSettingsBtn');
+      const sideLedger = document.getElementById('sideLedgerBtn');
+      const sideSettings = document.getElementById('sideSettingsBtn');
       if (tab === 'ledger') {
         ledgerBtn.className = 'flex flex-col items-center gap-0.5 py-1 px-5 rounded-xl text-brand-700 font-bold transition';
         settingsBtn.className = 'flex flex-col items-center gap-0.5 py-1 px-5 rounded-xl text-slate-400 font-semibold transition';
+        if (sideLedger) sideLedger.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white/15 text-white transition';
+        if (sideSettings) sideSettings.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition';
         renderDashboard();
         renderContactList();
       } else {
         settingsBtn.className = 'flex flex-col items-center gap-0.5 py-1 px-5 rounded-xl text-brand-700 font-bold transition';
         ledgerBtn.className = 'flex flex-col items-center gap-0.5 py-1 px-5 rounded-xl text-slate-400 font-semibold transition';
+        if (sideSettings) sideSettings.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white/15 text-white transition';
+        if (sideLedger) sideLedger.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition';
         syncSettingsUI();
       }
       updateSampleBanner();
@@ -979,7 +1043,7 @@
 
       if (list.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-14 px-6">
+          <div class="col-span-full text-center py-14 px-6">
             <p class="text-sm font-bold text-slate-600">No contacts match this view</p>
             <p class="text-xs text-slate-400 mt-1">Try changing filters or tap "+ Add Person".</p>
           </div>
@@ -1170,27 +1234,19 @@
         const nameInput = document.getElementById('personNameInput');
         const phoneInput = document.getElementById('personPhoneInput');
 
-        // Auto-fill name if empty
         if (chosen.name && chosen.name.length > 0 && !nameInput.value.trim()) {
           nameInput.value = chosen.name[0];
         }
-
-        // Clean phone number (keep digits and optional leading +)
         if (chosen.tel && chosen.tel.length > 0) {
           let rawTel = chosen.tel[0].replace(/[^\d+]/g, '');
-          // If it's +91xxxxxxxxxx, optionally strip +91 or keep clean
-          if (rawTel.startsWith('+91') && rawTel.length === 13) {
-            rawTel = rawTel.slice(3);
-          }
+          if (rawTel.startsWith('+91') && rawTel.length === 13) rawTel = rawTel.slice(3);
           phoneInput.value = rawTel;
           showToast('Contact selected!');
         } else {
           showToast('No phone number found for this contact');
         }
       } catch (err) {
-        if (err.name !== 'AbortError') {
-          showToast('Could not open contacts');
-        }
+        if (err.name !== 'AbortError') showToast('Could not open contacts');
       }
     }
 
@@ -1421,6 +1477,8 @@
       if (pinRow) pinRow.classList.toggle('hidden', !pinOn);
       const lockBtn = document.getElementById('lockNowBtn');
       if (lockBtn) lockBtn.classList.toggle('hidden', !pinOn);
+      const sideLockBtn = document.getElementById('sideLockBtn');
+      if (sideLockBtn) sideLockBtn.classList.toggle('hidden', !pinOn);
     }
 
     function handlePinToggle() {
