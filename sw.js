@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hisabbook-v6';
+const CACHE_NAME = 'hisabbook-v7';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (event) => {
